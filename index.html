@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Why should you end your asosyal era? 🤔</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  body {
+    font-family: "Comic Sans MS", "Comic Neue", "Chalkboard SE", cursive;
+    background: #fff;
+    color: #111;
+    display: flex; align-items: center; justify-content: center;
+    -webkit-user-select: none; user-select: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .kart {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 6vh 6vw 9vh;
+    text-align: center;
+    animation: gir .4s ease;
+  }
+  @keyframes gir { from { opacity: 0; transform: translateX(60px); } to { opacity: 1; transform: none; } }
+  .ust { position: fixed; top: 18px; left: 0; right: 0; font-size: .95rem; font-weight: 700; opacity: .45; }
+  h1 { font-size: clamp(1.7rem, 4.5vw, 3rem); line-height: 1.25; margin-bottom: 4vh; max-width: 900px; }
+  .buyuk { font-size: clamp(2.2rem, 6vw, 4rem); margin: 0 0 4vh; }
+  .emoji { font-size: clamp(80px, 14vw, 130px); margin-bottom: 2vh; }
+  .miim {
+    display: block; width: auto; height: auto; max-width: 100%; max-height: 48vh;
+    margin: 0 auto; border-radius: 14px;
+    box-shadow: 0 14px 34px rgba(0,0,0,.22);
+  }
+  .miim.kucuk { max-height: 36vh; margin-bottom: 2vh; }
+  .alt { font-size: clamp(1.1rem, 3vw, 1.6rem); font-weight: 700; margin: -2vh 0 3vh; }
+  .ipucu { position: fixed; bottom: 18px; left: 0; right: 0; font-size: .9rem; opacity: .5; animation: nabiz 1.6s ease-in-out infinite; }
+  @keyframes nabiz { 50% { opacity: .2; } }
+  .noktalar { position: fixed; bottom: 18px; right: 20px; font-size: .9rem; font-weight: 700; opacity: .5; }
+  button {
+    font: inherit; font-weight: 700; font-size: 1.15rem;
+    border: none; border-radius: 999px; padding: 14px 34px; cursor: pointer;
+  }
+  .butonlar { display: flex; gap: 18px; justify-content: center; align-items: center; min-height: 90px; }
+  #si { background: #111; color: #fff; transition: transform .25s; }
+  #no { background: #fff; color: #111; border: 2px solid #111; transition: transform .2s, left .25s ease, top .25s ease; touch-action: none; }
+  #no.kacak { position: fixed; z-index: 10; margin: 0; }
+  .kalp { position: fixed; top: -50px; pointer-events: none; z-index: 20; animation: dus linear forwards; }
+  @keyframes dus { to { transform: translateY(115vh) rotate(360deg); opacity: .7; } }
+</style>
+</head>
+<body>
+
+<div class="kart" id="kart"></div>
+
+<script>
+/* ============ YAZILAR VE MİİMLER (sırayla) ============ */
+const SORU = "Why should Mina end her asosyal era? 🤔";
+const GEREKCELER = [
+  { yazi: "Roblox is banned in Turkey. I made it work anyway.",       resim: "img/1-rollsafe.jpg" },
+  { yazi: "You don't even have to leave your bed.",                   resim: "img/2-drake.jpg" },
+  { yazi: "It's free and takes 2 minutes to download. I checked.",    resim: "img/3-gru.jpg" },
+  { yazi: "I'm a certified noob. You'll look like a pro next to me.", resim: "img/4-doge.jpg" },
+  { yazi: "I can't survive 99 Nights in the Forest alone.",           resim: "img/5-thisisfine.jpg" },
+  { yazi: "I'll give you my rarest Adopt Me pet. (For 5 minutes.)",   resim: "img/6-trade.jpg" },
+  { yazi: "No voice chat. I promise. (Probably.)",                    resim: "img/7-anakin.jpg" },
+  { yazi: "My avatar has been waiting in the lobby for weeks.",       resim: "img/8-skeleton.jpg" },
+  { yazi: "Because gaming with you > gaming alone.",                  resim: "img/9-pooh.jpg" },
+];
+const SON_SORU = "So... pause the asosyal era for one (1) Roblox game?";
+const SON_RESIM = "img/10-bernie.jpg";
+const NO_YAZILARI = ["No", "Are you sure?", "Think again", "Can't catch me 😜", "Skill issue", "Banned in Turkey 🚫", "Just press Yes 🙄"];
+const SI_BASLIK = "LET'S GOOO 🎉";
+const SI_ALT = "Asosyal era: paused. Roblox: downloading...";
+const SI_RESIM = "img/11-cheers.jpg";
+/* ====================================================== */
+
+// resimleri önceden yükle, slayt geçişinde beklemesin
+[...GEREKCELER.map(g => g.resim), SON_RESIM, SI_RESIM].forEach(src => { const i = new Image(); i.src = src; });
+
+const kart = document.getElementById("kart");
+let adim = -1;           // -1 = soru ekranı, 0..n-1 = gerekçeler, n = son soru
+let kilit = false;
+
+function goster(html) {
+  kart.style.animation = "none"; kart.offsetHeight; kart.style.animation = "";
+  kart.innerHTML = html;
+}
+
+function noktalar(aktif) {
+  return `<div class="noktalar">${aktif + 1} / ${GEREKCELER.length}</div>`;
+}
+
+function ciz() {
+  if (adim === -1) {
+    goster(`<div class="emoji">🤔</div><h1 class="buyuk">${SORU}</h1><div class="ipucu">tap to find out 👆</div>`);
+  } else if (adim < GEREKCELER.length) {
+    const g = GEREKCELER[adim];
+    goster(`<div class="ust">${SORU}</div><h1>${g.yazi}</h1>
+      <img class="miim" src="${g.resim}" alt="">
+      <div class="ipucu">tap to continue 👆</div>${noktalar(adim)}`);
+  } else {
+    sonSoru();
+  }
+}
+
+// Son soruya kadar ekranın herhangi bir yerine dokununca ilerler
+document.addEventListener("click", () => {
+  if (adim >= GEREKCELER.length || kilit) return;
+  kilit = true; setTimeout(() => kilit = false, 350);  // çift dokunuşla slayt atlamasın
+  adim++; ciz();
+});
+document.addEventListener("keydown", e => {
+  if (adim < GEREKCELER.length && ["ArrowRight", "Enter", " "].includes(e.key)) { e.preventDefault(); adim++; ciz(); }
+});
+
+function sonSoru() {
+  goster(`<h1 class="buyuk">${SON_SORU}</h1><img class="miim kucuk" src="${SON_RESIM}" alt="">
+    <div class="butonlar"><button id="si">Yes</button><button id="no">${NO_YAZILARI[0]}</button></div>`);
+  const si = document.getElementById("si");
+  const no = document.getElementById("no");
+  let deneme = 0;
+
+  function kac(e) {
+    if (e && e.cancelable) e.preventDefault();
+    if (e) e.stopPropagation();
+    const simdi = Date.now();
+    if (simdi - (kac.son || 0) < 200) return;   // tek dokunuş touchstart+pointerdown+click'i bir kez say
+    kac.son = simdi;
+    deneme++;
+    if (!no.classList.contains("kacak")) {
+      const r = no.getBoundingClientRect();
+      no.style.left = r.left + "px"; no.style.top = r.top + "px";
+      no.classList.add("kacak");
+      document.body.appendChild(no);
+      no.offsetHeight;
+    }
+    no.textContent = NO_YAZILARI[Math.min(deneme, NO_YAZILARI.length - 1)];
+    const olcek = Math.max(0.6, 1 - deneme * 0.06);
+    no.style.transform = `scale(${olcek})`;
+    si.style.transform = `scale(${Math.min(1 + deneme * 0.12, 2.2)})`;
+
+    const w = no.offsetWidth, h = no.offsetHeight, pay = 14;
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const s = si.getBoundingClientRect();
+    const eski = no.getBoundingClientRect();
+    let x, y, tur = 0;
+    do { // Sì'nin üstüne ve eski yerinin dibine düşmesin
+      x = pay + Math.random() * Math.max(1, vw - w - pay * 2);
+      y = pay + Math.random() * Math.max(1, vh - h - pay * 2);
+      tur++;
+    } while (tur < 50 && (
+      (x < s.right + 15 && x + w > s.left - 15 && y < s.bottom + 15 && y + h > s.top - 15) ||
+      Math.hypot(x - eski.left, y - eski.top) < Math.min(vw, vh) * 0.3));
+    no.style.left = x + "px"; no.style.top = y + "px";
+  }
+
+  // Telefonda: dokunduğu an kaçar (tıklama hiç gerçekleşmez)
+  no.addEventListener("touchstart", kac, { passive: false });
+  no.addEventListener("pointerdown", kac);
+  no.addEventListener("click", kac);
+  // Bilgisayarda: fare yaklaşınca kaçar
+  no.addEventListener("mouseenter", kac);
+  document.addEventListener("mousemove", e => {
+    if (!no.isConnected || !no.classList.contains("kacak")) return;
+    const r = no.getBoundingClientRect();
+    if (Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) < Math.max(r.width, r.height) * 0.8) kac();
+  });
+  no.addEventListener("focus", () => no.blur());
+
+  si.addEventListener("click", e => {
+    e.stopPropagation();
+    no.remove();
+    goster(`<h1 class="buyuk">${SI_BASLIK}</h1><p class="alt">${SI_ALT}</p><img class="miim" src="${SI_RESIM}" alt="">`);
+    kalpYagmuru();
+  });
+}
+
+function kalpYagmuru() {
+  const kalpler = ["🎉", "🎮", "🧱", "🥳", "⭐", "🕹️"];
+  let n = 0;
+  const t = setInterval(() => {
+    const k = document.createElement("div");
+    k.className = "kalp";
+    k.textContent = kalpler[Math.floor(Math.random() * kalpler.length)];
+    k.style.left = Math.random() * 100 + "vw";
+    k.style.fontSize = 18 + Math.random() * 28 + "px";
+    k.style.animationDuration = 3 + Math.random() * 3 + "s";
+    document.body.appendChild(k);
+    setTimeout(() => k.remove(), 6500);
+    if (++n > 150) clearInterval(t);
+  }, 80);
+}
+
+ciz();
+</script>
+</body>
+</html>
